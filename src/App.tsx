@@ -15,9 +15,13 @@ import PolarizationEllipse from './components/Visualizers/PolarizationEllipse';
 import ResultsPanel from './components/Info/ResultsPanel';
 import WavePlot from './components/Visualizers/WavePlot';
 import TelemetryHUD from './components/Info/TelemetryHUD';
+import AntennaPresets from './components/Controls/AntennaPresets';
+import PLFDetails from './components/Info/PLFDetails';
+import { calculatePLF } from './lib/physics';
 
 export default function App() {
   const [state, setState] = useState<PolarizationState>(INITIAL_STATE);
+  const { plf } = calculatePLF(state);
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-red-500/30 overflow-y-auto overflow-x-hidden flex flex-col">
@@ -75,25 +79,31 @@ export default function App() {
             animate={{ opacity: 1, scale: 1 }}
             className="lg:col-span-8 flex flex-col gap-6 h-full"
           >
-            <div className="flex-grow min-h-[400px] bg-black/80 border border-white/5 rounded-3xl overflow-hidden relative group shadow-2xl ring-1 ring-white/10">
-              <div className="absolute inset-0 z-10">
-                <Canvas camera={{ position: [10, 8, 15], fov: 40 }}>
-                  <color attach="background" args={['#050505']} />
-                  <FieldView3D state={state} />
-                </Canvas>
-              </div>
-              
-              {/* HUD */}
-              <div className="absolute top-6 left-6 pointer-events-none z-20">
-                 <TelemetryHUD state={state} />
-              </div>
+            <div className="flex-grow min-h-[400px] bg-black/80 border border-white/5 rounded-3xl overflow-hidden relative group shadow-2xl ring-1 ring-white/10 flex flex-row">
+              {/* Left sidebar presets */}
+              <AntennaPresets state={state} setState={setState} />
 
-              <div className="absolute bottom-6 right-6 pointer-events-none text-right z-20">
-                 <p className="text-[9px] text-white/20 font-mono uppercase tracking-[0.3em]">Precision Polarization Lab</p>
+              <div className="relative flex-grow h-full min-h-[400px]">
+                <div className="absolute inset-0 z-10">
+                  <Canvas camera={{ position: [10, 8, 15], fov: 40 }}>
+                    <color attach="background" args={['#050505']} />
+                    <FieldView3D state={state} />
+                  </Canvas>
+                </div>
+                
+                {/* HUD */}
+                <div className="absolute top-6 left-6 pointer-events-none z-20">
+                   <TelemetryHUD state={state} />
+                </div>
+
+                <div className="absolute bottom-6 right-6 pointer-events-none text-right z-20">
+                   <p className="text-[9px] text-white/20 font-mono uppercase tracking-[0.3em]">Precision Polarization Lab</p>
+                </div>
               </div>
             </div>
 
             <ResultsPanel state={state} />
+            <PLFDetails state={state} plf={plf} />
           </motion.div>
 
           {/* Side Analysis Column */}
@@ -119,6 +129,7 @@ export default function App() {
                <p className="text-[11px] text-gray-400 leading-relaxed italic">
                  Observe how phase shift Δφ transforms the Red trace from a Line into a Circle.
                  Rotate the Antenna Probe to maximize the Match Factor (PLF).
+                 Check the <span className="text-emerald-500 font-bold">Vector Calculus</span> section below for the live mathematical proof.
                </p>
             </div>
           </motion.div>

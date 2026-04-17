@@ -6,28 +6,18 @@
 import { motion } from 'motion/react';
 import { Zap, Activity, Radio } from 'lucide-react';
 import { PolarizationState, PHYS_CONSTANTS } from '../../types';
+import { calculatePLF } from '../../lib/physics';
 
 interface ResultsPanelProps {
   state: PolarizationState;
 }
 
 export default function ResultsPanel({ state }: ResultsPanelProps) {
-  const { ex, ey, phaseX, phaseY, receiverAngle } = state;
+  const { ex, ey, phaseX, phaseY } = state;
+  const { plf, plfDb, totalE2 } = calculatePLF(state);
 
   // Calculate incident power density (S_avg = |E|^2 / (2 * eta))
-  const totalE2 = (ex * ex + ey * ey);
   const powerDensity = totalE2 / (2 * PHYS_CONSTANTS.ETA); // Watts/m^2
-
-  const alphaRad = (receiverAngle * Math.PI) / 180;
-  
-  const magE = Math.sqrt(totalE2) || 1e-9;
-  
-  const reE = (ex * Math.cos(phaseX) * Math.cos(alphaRad) + ey * Math.cos(phaseY) * Math.sin(alphaRad));
-  const imE = (ex * Math.sin(phaseX) * Math.cos(alphaRad) + ey * Math.sin(phaseY) * Math.sin(alphaRad));
-  const eRecMag2 = reE * reE + imE * imE;
-  
-  const plf = eRecMag2 / (magE * magE);
-  const plfDb = 10 * Math.log10(plf || 1e-12);
 
   const effectiveAperture = 1.0; 
   const receivedPower = powerDensity * effectiveAperture * plf;
