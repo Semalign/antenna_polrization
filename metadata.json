@@ -1,0 +1,6 @@
+{
+  "name": "Electromagnetic Polarization Lab",
+  "description": "An interactive 3D laboratory for exploring EM wave polarization, reception mismatch, and vector field dynamics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
