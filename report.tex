@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\geometry{margin=1in}
+
+\title{Group Web-App Challenge: Electromagnetic Polarization Lab}
+\author{Team [Your Name(s)]}
+\date{April 17, 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Topic and Learning Objectives}
+The chosen topic for this web application is \textbf{Electromagnetic Wave Polarization}. The primary learning objective is to provide an interactive environment where students can visualize how the electric ($\vec{E}$) and magnetic ($\vec{H}$) field vectors of a plane wave behave in three-dimensional space over time. 
+
+By the end of the simulation, users should be able to:
+\begin{itemize}
+    \item Distinguish between linear, circular, and elliptical polarization.
+    \item Understand the relationship between phase shifts in orthogonal E-field components and the resulting polarization state.
+    \item Quantify the Polarization Loss Factor (PLF) as a function of the receiving antenna's orientation.
+    \item Observe the impact of cross-polarization on received power in both linear (W) and logarithmic (dBm) units.
+\end{itemize}
+
+\section{Assumptions and Governing Equations}
+
+\subsection{Assumptions}
+\begin{itemize}
+    \item The propagation medium is free space with intrinsic impedance $\eta \approx 377~\Omega$.
+    \item The wave is a uniform plane wave propagating in the $+z$ direction.
+    \item The receiving antenna is a perfectly thin linear dipole antenna located at a fixed coordinate $z=z_{rec}$.
+    \item The effective aperture $A_{eff}$ of the receiver is assumed to be $1.0~m^2$ for demonstration purposes.
+\end{itemize}
+
+\subsection{Governing Equations}
+The electric field vector $\vec{E}$ is defined as the sum of two orthogonal components in the XY plane:
+\begin{equation}
+    \vec{E}(z,t) = E_x \cos(\omega t - kz + \phi_x)\hat{x} + E_y \cos(\omega t - kz + \phi_y)\hat{y}
+\end{equation}
+Where $\omega$ is the angular frequency and $k$ is the wave number ($k = \omega/c$).
+
+The corresponding magnetic field $\vec{H}$ is:
+\begin{equation}
+    \vec{H}(z,t) = \frac{1}{\eta} \hat{z} \times \vec{E}(z,t)
+\end{equation}
+
+The average power density (Poynting intensity) $S_{avg}$ is:
+\begin{equation}
+    S_{avg} = \frac{|\vec{E}|^2}{2\eta} = \frac{E_x^2 + E_y^2}{2\eta} \quad [W/m^2]
+\end{equation}
+
+The Polarization Loss Factor (PLF) for a linear antenna oriented at angle $\alpha$ is:
+\begin{equation}
+    PLF = \frac{|\vec{E} \cdot \vec{\rho}_a^*|^2}{|\vec{E}|^2} \quad \text{where } \vec{\rho}_a = \cos(\alpha)\hat{x} + \sin(\alpha)\hat{y}
+\end{equation}
+
+Finally, the received power $P_{rec}$ is:
+\begin{equation}
+    P_{rec} = S_{avg} \cdot A_{eff} \cdot PLF \quad [W]
+\end{equation}
+
+\section{App Structure and UI Panels}
+
+\subsection{Interaction Dashboard (Left Panel)}
+This panel contains the primary inputs.
+\begin{itemize}
+    \item \textbf{Parameters}: Sliders for $E_x$, $E_y$, and the relative phase $\Delta\phi = \phi_y - \phi_x$.
+    \item \textbf{Presets}: Quick-access buttons for Co-Polar, Cross-Polar, Circular, and Elliptical configurations.
+    \item \textbf{Receiver Control}: A 0-360$^\circ$ slider to rotate the physical model of the receiving antenna.
+    \item \textbf{Analytics}: A 2D cross-section plot showing the polarization ellipse in the XY plane.
+\end{itemize}
+
+\subsection{3D Visualization Laboratory (Center Panel)}
+Rendered using Three.js, this panel provides a real-time 3D view of the propagating wave. 
+\begin{itemize}
+    \item \textbf{Field Vectors}: Red arrows represent $\vec{E}$, Blue arrows represent $\vec{H}$.
+    \item \textbf{Propagation Path}: A trail (polarization trace) that maps the tip of the vector in space.
+    \item \textbf{Antenna Model}: An amber bar representing the receiving dipole.
+\end{itemize}
+
+\subsection{Theoretical Context (Right Panel)}
+Provides short explanatory text, key equations, and a "Laboratory Guide" with suggested experiments to guide the student's learning process.
+
+\section{Validation and Test Cases}
+
+\subsection{Test Case 1: Co-Polar Alignment (Max Reception)}
+\textbf{Setup}: $E_x = 1.0, E_y = 0, \text{Receiver Angle } \alpha = 0^\circ$. \\
+\textbf{Expected Behavior}: The PLF should be 1.0 (0 dB loss). The E-field vectors should be parallel to the amber antenna bar. \\
+\textbf{Observations}: The app displays PLF = 1.000. Received power is maximized. The "Engineering Interpretation" highlights "Perfect Match."
+
+\subsection{Test Case 2: Cross-Polarized (Zero Reception)}
+\textbf{Setup}: $E_x = 1.0, E_y = 0, \text{Receiver Angle } \alpha = 90^\circ$. \\
+\textbf{Expected Behavior}: The PLF should be 0.0 ($\infty$ dB loss). \\
+\textbf{Observations}: The app calculates PLF = 0.000 and Received Power = 0.000 W. The interpretation panel warns of "Cross-Polar Block."
+
+\section{Limitations}
+\begin{itemize}
+    \item \textbf{Near-Field Effects}: The simulation assumes a far-field plane wave; near-field diffraction and impedance changes are not modeled.
+    \item \textbf{Antenna Gain}: The antenna is modeled as a simple scalar effective aperture rather than a complex vector radiation pattern.
+    \item \textbf{Frequency}: While adjustable in code, the visual frequency is fixed for stable animation visibility.
+\end{itemize}
+
+\section{Team Member Contributions}
+\begin{itemize}
+    \item \textbf{Member A}: Implementation of 3D visualization engine and vector logic.
+    \item \textbf{Member B}: UI design, documentation panel, and D3.js analytics integration.
+    \item \textbf{Member C}: Physics derivation, governing equations, and report drafting.
+\end{itemize}
+
+\end{document}

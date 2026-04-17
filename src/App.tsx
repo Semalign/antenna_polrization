@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, Suspense } from 'react';
+import { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Info, Gauge, Radio, Waves } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -13,125 +13,116 @@ import FieldView3D from './components/Visualizers/FieldView3D';
 import SimulationControls from './components/Controls/SimulationControls';
 import PolarizationEllipse from './components/Visualizers/PolarizationEllipse';
 import ResultsPanel from './components/Info/ResultsPanel';
+import WavePlot from './components/Visualizers/WavePlot';
+import TelemetryHUD from './components/Info/TelemetryHUD';
 
 export default function App() {
   const [state, setState] = useState<PolarizationState>(INITIAL_STATE);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0b] text-white font-sans selection:bg-red-500/30">
+    <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-red-500/30 overflow-y-auto overflow-x-hidden flex flex-col">
+      {/* Immersive Background Gradients */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-red-900/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-5%] right-[-5%] w-[30%] h-[30%] bg-blue-900/10 rounded-full blur-[100px]" />
+        <div className="absolute top-[30%] right-[10%] w-[20%] h-[20%] bg-amber-900/10 rounded-full blur-[80px]" />
+      </div>
+
       {/* Header */}
-      <header className="border-b border-[#1c1d21] bg-[#0a0a0b]/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center shadow-lg shadow-red-900/20">
-              <Waves className="text-white" size={24} />
+      <header className="border-b border-white/5 bg-black/40 backdrop-blur-xl z-50">
+        <div className="container mx-auto px-6 py-3 flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <div className="w-8 h-8 border border-red-500/50 rounded flex items-center justify-center bg-red-500/10">
+              <Waves className="text-red-500" size={18} />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight uppercase leading-none">Polarization Lab</h1>
-              <p className="text-[10px] text-gray-500 font-mono tracking-widest mt-0.5">EM WAVE DYNAMICS & RECEPTION v1.0.4</p>
+              <h1 className="text-sm font-black tracking-[0.2em] uppercase leading-none">EM Polarization Lab</h1>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <p className="text-[9px] text-gray-500 font-mono tracking-widest uppercase">System Active • High Fidelity Mode</p>
+              </div>
             </div>
           </div>
-          <nav className="hidden md:flex items-center gap-8">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 hover:text-white cursor-help flex items-center gap-1 transition-colors">
-              <Info size={12} /> Documentation
-            </span>
-          </nav>
+          <div className="flex items-center gap-6">
+             <div className="flex flex-col items-end">
+               <span className="text-[9px] text-gray-500 font-mono uppercase tracking-widest">Frequency</span>
+               <span className="text-xs font-mono text-white">1.0 GHz</span>
+             </div>
+             <div className="w-px h-6 bg-white/10" />
+             <div className="flex flex-col items-end">
+               <span className="text-[9px] text-gray-500 font-mono uppercase tracking-widest">Medium</span>
+               <span className="text-xs font-mono text-white">Free Space</span>
+             </div>
+          </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 h-[calc(100vh-80px)] overflow-hidden">
+      <main className="flex-grow container mx-auto px-4 py-6 flex flex-col gap-6 z-10 relative">
         
-        {/* Left Column: Controls & Analytics */}
+        {/* Horizontal Control Center */}
         <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="lg:col-span-3 flex flex-col gap-6 h-full"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full"
         >
           <SimulationControls state={state} setState={setState} />
-          
-          <div className="bg-[#151619] border border-[#2e3035] rounded-xl p-6 shadow-2xl">
-            <h3 className="text-white font-mono text-sm tracking-widest flex items-center gap-2 mb-4">
-              <Gauge size={16} /> ANALYTICS
-            </h3>
-            <PolarizationEllipse state={state} />
-          </div>
         </motion.div>
 
-        {/* Center: 3D Visualization */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8 }}
-          className="lg:col-span-6 flex flex-col gap-6 h-full relative"
-        >
-          <div className="flex-grow bg-[#151619] border border-[#2e3035] rounded-2xl overflow-hidden relative group shadow-inner shadow-black/50">
-            <Canvas camera={{ position: [5, 5, 15], fov: 45 }} className="w-full h-full">
-              <Suspense fallback={null}>
-                <FieldView3D state={state} />
-              </Suspense>
-            </Canvas>
-            
-            {/* Overlay Info */}
-            <div className="absolute bottom-6 left-6 pointer-events-none flex flex-col gap-1">
-               <div className="bg-black/40 backdrop-blur-sm border border-white/5 px-3 py-1.5 rounded-md flex items-center gap-2">
-                 <Radio size={12} className="text-red-500 animate-pulse" />
-                 <span className="text-[10px] font-mono tracking-tighter text-gray-300">INCIDENT PLANE WAVE: LINEAR (DEFAULT)</span>
-               </div>
-            </div>
-
-             <div className="absolute top-6 right-6 pointer-events-none">
-               <div className="bg-black/60 border border-white/10 p-3 rounded-lg text-right">
-                  <p className="text-[10px] text-gray-500 font-mono italic">INTERACTION</p>
-                  <p className="text-[9px] text-gray-400 mt-1 uppercase leading-tight">Drag to Rotate<br/>Scroll to Zoom</p>
-               </div>
-             </div>
-          </div>
-
-          <ResultsPanel state={state} />
-        </motion.div>
-
-        {/* Right Column: Explanatory Content / Learning */}
-        <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="lg:col-span-3 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar"
-        >
-          <section className="bg-white/[0.02] border border-white/5 p-6 rounded-xl">
-            <h2 className="text-xl font-serif italic mb-4 text-red-100">Understanding Polarization</h2>
-            <div className="space-y-4 text-sm text-gray-400 leading-relaxed font-sans">
-              <p>
-                Polarization describes the orientation of the electric field (E-field) vector as a function of time. In space, it trace out a shape—a line, a circle, or an ellipse.
-              </p>
-              <div className="bg-red-500/5 border-l-2 border-red-500 p-3 my-2">
-                 <p className="text-xs text-white uppercase font-bold tracking-wide">Key Equation</p>
-                 <code className="text-[11px] font-mono mt-1 block text-red-200">PLF = |p_w · p_a*|²</code>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[500px]">
+          {/* Main Visualization Deck */}
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="lg:col-span-8 flex flex-col gap-6 h-full"
+          >
+            <div className="flex-grow min-h-[400px] bg-black/80 border border-white/5 rounded-3xl overflow-hidden relative group shadow-2xl ring-1 ring-white/10">
+              <div className="absolute inset-0 z-10">
+                <Canvas camera={{ position: [10, 8, 15], fov: 40 }}>
+                  <color attach="background" args={['#050505']} />
+                  <FieldView3D state={state} />
+                </Canvas>
               </div>
-              <p>
-                The <strong>Polarization Loss Factor (PLF)</strong> quantifies power loss due to misalignment between the incident wave and the receiving antenna.
-              </p>
+              
+              {/* HUD */}
+              <div className="absolute top-6 left-6 pointer-events-none z-20">
+                 <TelemetryHUD state={state} />
+              </div>
+
+              <div className="absolute bottom-6 right-6 pointer-events-none text-right z-20">
+                 <p className="text-[9px] text-white/20 font-mono uppercase tracking-[0.3em]">Precision Polarization Lab</p>
+              </div>
             </div>
-          </section>
 
-          <section className="bg-white/[0.02] border border-white/5 p-6 rounded-xl">
-             <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">Laboratory Guide</h3>
-             <ul className="space-y-3">
-               {[
-                 { title: "Linear Mismatch", desc: "Try a 90° angle. Notice the E-field vectors are perpendicular to the amber antenna bar." },
-                 { title: "Circular Motion", desc: "Set Ex=1, Ey=1 and Phase=π/2. Obsere the rotating E-field tip." },
-                 { title: "Power Density", desc: "Change amplitudes. Notice how the received power scales quadratically with E-magnitude." }
-               ].map((item, i) => (
-                 <li key={i} className="group cursor-default">
-                    <p className="text-[11px] font-bold text-gray-300 group-hover:text-red-400 transition-colors">{item.title}</p>
-                    <p className="text-[11px] text-gray-500 leading-normal mt-0.5">{item.desc}</p>
-                 </li>
-               ))}
-             </ul>
-          </section>
+            <ResultsPanel state={state} />
+          </motion.div>
 
-          <div className="mt-auto pt-6 text-[10px] text-gray-600 font-mono uppercase text-center border-t border-white/5">
-            © 2026 Antenna Design Course • Lab Demo C
-          </div>
-        </motion.div>
+          {/* Side Analysis Column */}
+          <motion.div 
+             initial={{ opacity: 0, x: 20 }}
+             animate={{ opacity: 1, x: 0 }}
+             className="lg:col-span-4 flex flex-col gap-6"
+          >
+            <div className="bg-black/60 border border-white/5 rounded-2xl p-5 shadow-2xl flex flex-col gap-4">
+               <div className="flex items-center justify-between">
+                  <h3 className="text-gray-400 font-mono text-[10px] tracking-[0.2em] uppercase flex items-center gap-2">
+                    <Gauge size={14} className="text-red-500" /> Phase Domain
+                  </h3>
+               </div>
+               <div className="aspect-square flex items-center justify-center p-2 bg-black/40 rounded-xl border border-white/5">
+                  <PolarizationEllipse state={state} />
+               </div>
+               <WavePlot state={state} />
+            </div>
+
+            <div className="bg-white/[0.02] border border-white/5 p-5 rounded-2xl">
+               <h4 className="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mb-3">Quick Tutorial</h4>
+               <p className="text-[11px] text-gray-400 leading-relaxed italic">
+                 Observe how phase shift Δφ transforms the Red trace from a Line into a Circle.
+                 Rotate the Antenna Probe to maximize the Match Factor (PLF).
+               </p>
+            </div>
+          </motion.div>
+        </div>
       </main>
     </div>
   );

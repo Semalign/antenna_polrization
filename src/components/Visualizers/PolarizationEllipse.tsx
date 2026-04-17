@@ -54,7 +54,7 @@ export default function PolarizationEllipse({ state }: PolarizationEllipseProps)
         const t = (i / numPoints) * 2 * Math.PI;
         const x = ex * Math.cos(t + phaseX);
         const y = ey * Math.cos(t + phaseY);
-        points.push([x * radius, -y * radius]); // Negate y for SVG coordinate system
+        points.push([x * radius, -y * radius]); 
     }
 
     const line = d3.line<[number, number]>()
@@ -65,7 +65,39 @@ export default function PolarizationEllipse({ state }: PolarizationEllipseProps)
       .attr("fill", "none")
       .attr("stroke", "#ef4444")
       .attr("stroke-width", 2)
+      .attr("opacity", 0.3)
       .attr("d", line);
+
+    // Live Dot
+    const dot = g.append("circle")
+      .attr("r", 4)
+      .attr("fill", "#ef4444")
+      .attr("filter", "blur(1px)");
+
+    // Live Vector
+    const vector = g.append("line")
+      .attr("stroke", "#ef4444")
+      .attr("stroke-width", 2)
+      .attr("x1", 0)
+      .attr("y1", 0);
+
+    let animationId: number;
+    let startTime = performance.now();
+
+    const animate = (currentTime: number) => {
+      const elapsed = (currentTime - startTime) / 1000;
+      const t = elapsed * 3; // Sync speed
+      
+      const x = ex * Math.cos(t + phaseX) * radius;
+      const y = -ey * Math.cos(t + phaseY) * radius;
+
+      dot.attr("cx", x).attr("cy", y);
+      vector.attr("x2", x).attr("y2", y);
+
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animationId = requestAnimationFrame(animate);
 
     // Labels
     g.append("text")
@@ -98,6 +130,7 @@ export default function PolarizationEllipse({ state }: PolarizationEllipseProps)
       .attr("stroke-width", 1.5)
       .attr("stroke-dasharray", "4,2");
 
+    return () => cancelAnimationFrame(animationId);
   }, [ex, ey, phaseX, phaseY, state.receiverAngle]);
 
   return (
